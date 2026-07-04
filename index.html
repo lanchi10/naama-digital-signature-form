@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<!-- טופס ויתור סודיות דיגיטלי · נעמה רמות · אתר סטטי בלבד, ללא שמירת מידע -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>טופס ויתור סודיות – ריפוי בעיסוק</title>
+<style>
+  /* ====== עיצוב כללי: פשוט, גדול, ברור ====== */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --purple: #6b21a8;
+    --purple-dark: #4c1d95;
+    --purple-light: #f3e8ff;
+    --green: #15803d;
+    --red: #b91c1c;
+    --gray: #4b5563;
+    --border: #c4b5fd;
+  }
+  html { font-size: 18px; }
+  body {
+    font-family: "Segoe UI", Arial, "Noto Sans Hebrew", sans-serif;
+    background: #faf5ff;
+    color: #1f2937;
+    line-height: 1.6;
+    direction: rtl;
+  }
+  .wrap { max-width: 620px; margin: 0 auto; padding: 16px 16px 48px; }
+
+  /* כותרת עליונה */
+  .clinic-header {
+    text-align: center;
+    padding: 14px 8px 12px;
+    border-bottom: 3px solid var(--purple);
+    margin-bottom: 18px;
+  }
+  .clinic-header .name { font-size: 1.35rem; font-weight: 700; color: var(--purple-dark); }
+  .clinic-header .sub  { font-size: 0.95rem; color: var(--gray); }
+
+  h1 {
+    text-align: center;
+    font-size: 1.6rem;
+    color: var(--purple-dark);
+    margin-bottom: 14px;
+  }
+
+  /* נוסח ההצהרה המקורי — ללא שינוי */
+  .declaration {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    font-size: 1.1rem;
+    margin-bottom: 22px;
+  }
+
+  /* שדות */
+  .field { margin-bottom: 18px; }
+  .field label {
+    display: block;
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 6px;
+    color: var(--purple-dark);
+  }
+  .req { color: var(--red); font-weight: 700; }
+  .field input {
+    width: 100%;
+    font-size: 1.25rem;
+    padding: 14px;
+    min-height: 56px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    color: #111827;
+  }
+  .field input:focus {
+    outline: 3px solid var(--purple);
+    border-color: var(--purple);
+  }
+  .field input.bad { border-color: var(--red); background: #fef2f2; }
+  .err-msg { color: var(--red); font-size: 1rem; margin-top: 4px; display: none; }
+  .warn-msg { color: #92400e; font-size: 1rem; margin-top: 4px; display: none; }
+
+  /* חתימה */
+  .sig-box {
+    border: 3px dashed var(--purple);
+    border-radius: 12px;
+    background: #fff;
+    position: relative;
+  }
+  .sig-box.bad { border-color: var(--red); background: #fef2f2; }
+  #sigCanvas {
+    width: 100%;
+    height: 220px;
+    display: block;
+    touch-action: none;   /* מונע גלילה בזמן חתימה */
+    border-radius: 10px;
+    cursor: crosshair;
+  }
+  .sig-hint {
+    position: absolute;
+    top: 50%; right: 0; left: 0;
+    text-align: center;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    font-size: 1.15rem;
+    pointer-events: none;
+  }
+
+  /* כפתורים */
+  button {
+    font-family: inherit;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: 16px 18px;
+    min-height: 60px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 12px;
+  }
+  .btn-primary  { background: var(--purple); color: #fff; }
+  .btn-whatsapp { background: #16a34a; color: #fff; }
+  .btn-email    { background: #1d4ed8; color: #fff; }
+  .btn-light    { background: #ede9fe; color: var(--purple-dark); }
+  .btn-clear    { background: #fff; color: var(--gray); border: 2px solid #d1d5db; min-height: 48px; font-size: 1rem; padding: 10px; }
+  button:active { opacity: 0.85; }
+
+  /* הודעות */
+  #formError {
+    display: none;
+    background: #fef2f2;
+    border: 2px solid var(--red);
+    color: var(--red);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 1.1rem;
+    margin-top: 14px;
+    text-align: center;
+  }
+  .notice {
+    display: none;
+    background: #fffbeb;
+    border: 2px solid #f59e0b;
+    color: #92400e;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 1.1rem;
+    margin-top: 14px;
+    text-align: center;
+  }
+
+  /* מסך סיום */
+  #doneScreen { display: none; text-align: center; }
+  #doneScreen .check {
+    font-size: 4rem;
+    color: var(--green);
+    margin: 20px 0 8px;
+  }
+  #doneScreen h2 { color: var(--green); font-size: 1.5rem; margin-bottom: 6px; }
+  #doneScreen p  { font-size: 1.1rem; color: var(--gray); margin-bottom: 14px; }
+
+  @media (min-width: 500px) {
+    .btn-row { display: flex; gap: 12px; }
+    .btn-row button { margin-top: 12px; }
+  }
+
+  /* תמונת הטופס להדפסה — מוסתרת על המסך, מוצגת רק בהדפסה */
+  #printImg { display: none; }
+  @media print {
+    .wrap { display: none; }
+    #printImg { display: block; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ מסך המילוי ============ -->
+  <div id="formScreen">
+
+    <div class="clinic-header">
+      <div class="name">נעמה רמות</div>
+      <div class="sub">מרפאה בעיסוק לילדים · 052-3321359 · ot.naama@gmail.com</div>
+    </div>
+
+    <h1>טופס ויתור סודיות</h1>
+
+    <!-- נוסח ההצהרה המקורי, 1:1 מהטופס -->
+    <div class="declaration">
+      אני נותן בזאת את הסכמתי למסירת מידע בתחום הפרא-רפואי/ רפואי, אודות בני / בתי,
+      לקופ"ח/ גננת/ מורה/ גורם טיפולי אחר, עבור המטפלת: <strong>נעמה רמות, מרפאה בעיסוק</strong>.
+    </div>
+
+    <div class="field">
+      <label for="childName">שם הילד <span class="req">*</span></label>
+      <input type="text" id="childName" autocomplete="off" placeholder="לדוגמה: יוסי כהן">
+      <div class="err-msg" id="err-childName">נא למלא את שם הילד</div>
+    </div>
+
+    <div class="field">
+      <label for="childId">תעודת זהות של הילד <span class="req">*</span></label>
+      <input type="text" id="childId" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="9 ספרות">
+      <div class="err-msg" id="err-childId">נא למלא תעודת זהות של הילד</div>
+      <div class="warn-msg" id="warn-childId">שימו לב: מספר תעודת זהות בדרך כלל בן 9 ספרות. אפשר להמשיך אם המספר נכון.</div>
+    </div>
+
+    <div class="field">
+      <label for="formDate">תאריך <span class="req">*</span></label>
+      <input type="date" id="formDate">
+      <div class="err-msg" id="err-formDate">נא לבחור תאריך</div>
+    </div>
+
+    <div class="field">
+      <label for="parentName">שם ההורה <span class="req">*</span></label>
+      <input type="text" id="parentName" autocomplete="name" placeholder="שם מלא">
+      <div class="err-msg" id="err-parentName">נא למלא את שם ההורה</div>
+    </div>
+
+    <div class="field">
+      <label for="parentId">תעודת זהות של ההורה <span class="req">*</span></label>
+      <input type="text" id="parentId" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="9 ספרות">
+      <div class="err-msg" id="err-parentId">נא למלא תעודת זהות של ההורה</div>
+      <div class="warn-msg" id="warn-parentId">שימו לב: מספר תעודת זהות בדרך כלל בן 9 ספרות. אפשר להמשיך אם המספר נכון.</div>
+    </div>
+
+    <div class="field">
+      <label>חתימת ההורה <span class="req">*</span> — חותמים עם האצבע (בטלפון) או עם העכבר (במחשב)</label>
+      <div class="sig-box" id="sigBox">
+        <canvas id="sigCanvas"></canvas>
+        <div class="sig-hint" id="sigHint">חתמו כאן בתוך המסגרת</div>
+      </div>
+      <div class="err-msg" id="err-sig">נא לחתום בתוך המסגרת לפני השליחה</div>
+      <button type="button" class="btn-clear" id="btnClearSig">נקה חתימה</button>
+    </div>
+
+    <div id="formError"></div>
+
+    <button type="button" class="btn-primary"  id="btnSave">שמור טופס חתום</button>
+    <div class="btn-row">
+      <button type="button" class="btn-whatsapp" id="btnWhatsapp">שלח בוואטסאפ</button>
+      <button type="button" class="btn-email"    id="btnEmail">שלח במייל</button>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-light" id="btnPrint">הדפס טופס</button>
+      <button type="button" class="btn-light" id="btnRestart">התחל מחדש</button>
+    </div>
+
+    <div class="notice" id="attachNotice"></div>
+  </div>
+
+  <!-- ============ מסך הסיום ============ -->
+  <div id="doneScreen">
+    <div class="check">✓</div>
+    <h2>הטופס הושלם ונשמר בהצלחה</h2>
+    <p id="doneSub"></p>
+    <div class="notice" id="doneNotice"></div>
+    <button type="button" class="btn-primary"  id="btnSaveAgain">שמור למכשיר</button>
+    <button type="button" class="btn-whatsapp" id="btnWhatsapp2">שלח בוואטסאפ</button>
+    <button type="button" class="btn-email"    id="btnEmail2">שלח במייל</button>
+    <button type="button" class="btn-light"    id="btnPrint2">הדפס טופס</button>
+    <button type="button" class="btn-light"    id="btnNewForm">מלא טופס חדש</button>
+  </div>
+
+</div>
+
+<!-- תמונת הטופס המלא — משמשת רק להדפסה -->
+<img id="printImg" alt="">
+
+<script>
+"use strict";
+/* =====================================================================
+   טופס ויתור סודיות דיגיטלי — קובץ יחיד, ללא שרת, ללא ספריות חיצוניות.
+   כל המידע נשאר במכשיר. קובץ ה-PDF נבנה כאן בקוד (תמונת הטופס בתוך PDF).
+   ===================================================================== */
+
+/* ---------- קבועים ---------- */
+var NAAMA_EMAIL = "ot.naama@gmail.com";      // הכתובת המדויקת מהטופס המקורי
+var NAAMA_WHATSAPP = "972523321359";          // 052-3321359 בפורמט בינלאומי
+var lastPdf = null;                           // { blob, filename, childName }
+
+/* ---------- עזרי DOM ---------- */
+function $(id){ return document.getElementById(id); }
+
+/* ---------- תאריך ברירת מחדל: היום ---------- */
+(function initDate(){
+  var d = new Date();
+  var iso = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  $("formDate").value = iso;
+})();
+
+/* ---------- שדות תעודת זהות: ספרות בלבד + אזהרה ידידותית ---------- */
+["childId","parentId"].forEach(function(id){
+  var el = $(id);
+  el.addEventListener("input", function(){
+    // מסירים כל תו שאינו ספרה
+    var clean = el.value.replace(/\D/g, "").slice(0, 9);
+    if (clean !== el.value) el.value = clean;
+    // אזהרה רכה בלבד — לא חוסמים מספרי בדיקה
+    var warn = $("warn-" + id);
+    warn.style.display = (clean.length > 0 && clean.length < 9) ? "block" : "none";
+    clearFieldError(id);
+  });
+});
+
+/* ---------- ניקוי סימוני שגיאה בזמן הקלדה ---------- */
+["childName","formDate","parentName"].forEach(function(id){
+  $(id).addEventListener("input", function(){ clearFieldError(id); });
+});
+function clearFieldError(id){
+  $(id).classList.remove("bad");
+  $("err-" + id).style.display = "none";
+  $("formError").style.display = "none";
+}
+
+/* =====================================================================
+   משטח חתימה — עובד עם אצבע (טלפון/טאבלט) ועם עכבר (מחשב)
+   ===================================================================== */
+var sigCanvas = $("sigCanvas");
+var sigCtx = sigCanvas.getContext("2d");
+var hasSignature = false;
+var drawing = false;
+
+function resizeSigCanvas(){
+  // שומרים את החתימה הקיימת בעת שינוי גודל מסך
+  var saved = hasSignature ? sigCanvas.toDataURL() : null;
+  var dpr = window.devicePixelRatio || 1;
+  var rect = sigCanvas.getBoundingClientRect();
+  sigCanvas.width  = rect.width * dpr;
+  sigCanvas.height = rect.height * dpr;
+  sigCtx.scale(dpr, dpr);
+  sigCtx.lineWidth = 2.5;
+  sigCtx.lineCap = "round";
+  sigCtx.lineJoin = "round";
+  sigCtx.strokeStyle = "#1e1b4b";
+  if (saved){
+    var img = new Image();
+    img.onload = function(){ sigCtx.drawImage(img, 0, 0, rect.width, rect.height); };
+    img.src = saved;
+  }
+}
+window.addEventListener("resize", resizeSigCanvas);
+resizeSigCanvas();
+
+function sigPos(e){
+  var rect = sigCanvas.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+sigCanvas.addEventListener("pointerdown", function(e){
+  e.preventDefault();
+  drawing = true;
+  sigCanvas.setPointerCapture(e.pointerId);
+  var p = sigPos(e);
+  sigCtx.beginPath();
+  sigCtx.moveTo(p.x, p.y);
+  // נקודה בודדת גם בלחיצה קצרה
+  sigCtx.lineTo(p.x + 0.1, p.y + 0.1);
+  sigCtx.stroke();
+  markSigned();
+});
+sigCanvas.addEventListener("pointermove", function(e){
+  if (!drawing) return;
+  e.preventDefault();
+  var p = sigPos(e);
+  sigCtx.lineTo(p.x, p.y);
+  sigCtx.stroke();
+});
+["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+  sigCanvas.addEventListener(ev, function(){ drawing = false; });
+});
+function markSigned(){
+  hasSignature = true;
+  $("sigHint").style.display = "none";
+  $("sigBox").classList.remove("bad");
+  $("err-sig").style.display = "none";
+}
+function clearSignature(){
+  sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+  hasSignature = false;
+  $("sigHint").style.display = "block";
+}
+$("btnClearSig").addEventListener("click", clearSignature);
+
+/* =====================================================================
+   בדיקת תקינות לפני יצירת הקובץ
+   ===================================================================== */
+function validateForm(){
+  var ok = true;
+  var firstBad = null;
+  [["childName"],["childId"],["formDate"],["parentName"],["parentId"]].forEach(function(pair){
+    var id = pair[0];
+    var el = $(id);
+    if (!el.value.trim()){
+      el.classList.add("bad");
+      $("err-" + id).style.display = "block";
+      if (!firstBad) firstBad = el;
+      ok = false;
+    }
+  });
+  if (!hasSignature){
+    $("sigBox").classList.add("bad");
+    $("err-sig").style.display = "block";
+    ok = false;
+  }
+  var fe = $("formError");
+  if (!ok){
+    fe.textContent = "חסרים פרטים בטופס. נא למלא את השדות המסומנים באדום.";
+    fe.style.display = "block";
+    if (firstBad) firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
+    else $("sigBox").scrollIntoView({ behavior: "smooth", block: "center" });
+  } else {
+    fe.style.display = "none";
+  }
+  return ok;
+}
+
+/* ---------- עזרי תאריך לתצוגה ---------- */
+function displayDate(isoStr){
+  var parts = isoStr.split("-"); // yyyy-mm-dd
+  return parts[2] + "." + parts[1] + "." + parts[0];
+}
+function nowStamp(){
+  var d = new Date();
+  return {
+    date: String(d.getDate()).padStart(2,"0") + "." + String(d.getMonth()+1).padStart(2,"0") + "." + d.getFullYear(),
+    time: String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0")
+  };
+}
+
+/* =====================================================================
+   ציור הטופס המלא על קנבס — זהה לנוסח המקורי
+   ===================================================================== */
+function drawFormCanvas(){
+  var W = 1240, H = 1754; // יחס A4
+  var c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  var x = c.getContext("2d");
+
+  // רקע לבן
+  x.fillStyle = "#ffffff";
+  x.fillRect(0, 0, W, H);
+  x.direction = "rtl";
+
+  var M = 110;            // שוליים
+  var right = W - M;      // קצה ימני לכתיבה
+
+  // ----- כותרת עליונה: פרטי המרפאה (כמו בטופס המקורי) -----
+  x.fillStyle = "#6b21a8";
+  x.textAlign = "right";
+  x.font = "bold 34px Arial, sans-serif";
+  x.fillText("נעמה רמות", right, 90);
+  x.fillStyle = "#4b5563";
+  x.font = "26px Arial, sans-serif";
+  x.fillText("מרפאה בעיסוק לילדים", right, 128);
+  x.textAlign = "left";
+  x.fillText("ot.naama@gmail.com  |  052-3321359", M, 110);
+  x.strokeStyle = "#9ca3af";
+  x.lineWidth = 2;
+  x.beginPath(); x.moveTo(M, 160); x.lineTo(W - M, 160); x.stroke();
+
+  // ----- כותרת הטופס -----
+  x.fillStyle = "#111827";
+  x.textAlign = "center";
+  x.font = "bold 48px Arial, sans-serif";
+  x.fillText("טופס ויתור סודיות", W / 2, 290);
+
+  // ----- נוסח ההצהרה המקורי, 1:1 -----
+  x.textAlign = "right";
+  x.font = "30px Arial, sans-serif";
+  x.fillText("אני נותן בזאת את הסכמתי למסירת מידע בתחום הפרא-רפואי/ רפואי, אודות בני / בתי,", right, 400);
+  // השורה השנייה כוללת קטע מודגש כמו במקור — מציירים בשני חלקים
+  var seg1 = 'לקופ"ח/ גננת/ מורה/ גורם טיפולי אחר, עבור המטפלת: ';
+  var seg2 = "נעמה רמות, מרפאה בעיסוק";
+  x.font = "30px Arial, sans-serif";
+  x.fillText(seg1, right, 455);
+  var w1 = x.measureText(seg1).width;
+  x.font = "bold 30px Arial, sans-serif";
+  x.fillText(seg2, right - w1, 455);
+  var w2 = x.measureText(seg2).width;
+  x.font = "30px Arial, sans-serif";
+  x.fillText(".", right - w1 - w2, 455);
+
+  // ----- פונקציית עזר: תווית + ערך + קו תחתון -----
+  function fieldLine(label, value, y){
+    x.textAlign = "right";
+    x.fillStyle = "#111827";
+    x.font = "bold 32px Arial, sans-serif";
+    x.fillText(label, right, y);
+    var lw = x.measureText(label).width;
+    x.font = "32px Arial, sans-serif";
+    var vx = right - lw - 20; // מיקום הערך משמאל לתווית
+    x.fillText(value, vx, y);
+    var vw = Math.max(x.measureText(value).width, 330);
+    x.strokeStyle = "#6b7280";
+    x.lineWidth = 1.5;
+    x.beginPath(); x.moveTo(vx - vw, y + 10); x.lineTo(vx, y + 10); x.stroke();
+  }
+
+  // ----- פרטי הילד -----
+  var v = collectValues();
+  fieldLine("שם הילד:", v.childName, 590);
+  fieldLine("ת.ז:.", v.childId, 680);
+  fieldLine("תאריך:", displayDate(v.formDate), 770);
+
+  // ----- "בכבוד," ופרטי ההורה -----
+  x.textAlign = "right";
+  x.font = "32px Arial, sans-serif";
+  x.fillText("בכבוד,", right, 980);
+  fieldLine("שם ההורה:", v.parentName, 1070);
+  fieldLine("ת.ז:.", v.parentId, 1160);
+
+  // ----- חתימה -----
+  x.font = "bold 32px Arial, sans-serif";
+  x.fillText("חתימה:", right, 1280);
+  var labelW = x.measureText("חתימה:").width;
+  // מציירים את תמונת החתימה מהקנבס של המשתמש
+  var sw = 420, sh = 180;
+  var sx = right - labelW - 30 - sw;
+  x.drawImage(sigCanvas, sx, 1210, sw, sh);
+  x.strokeStyle = "#6b7280";
+  x.beginPath(); x.moveTo(sx, 1400); x.lineTo(sx + sw, 1400); x.stroke();
+
+  // ----- חותמת זמן יצירת המסמך -----
+  var st = nowStamp();
+  x.fillStyle = "#6b7280";
+  x.font = "22px Arial, sans-serif";
+  x.textAlign = "center";
+  x.fillText("המסמך נוצר דיגיטלית בתאריך " + st.date + " בשעה " + st.time, W / 2, H - 70);
+
+  return c;
+}
+
+function collectValues(){
+  return {
+    childName:  $("childName").value.trim(),
+    childId:    $("childId").value.trim(),
+    formDate:   $("formDate").value,
+    parentName: $("parentName").value.trim(),
+    parentId:   $("parentId").value.trim()
+  };
+}
+
+/* =====================================================================
+   בניית קובץ PDF ללא ספרייה חיצונית:
+   תמונת הטופס (JPEG מהקנבס) נעטפת במבנה PDF תקני שנבנה כאן בקוד.
+   כך אין תלות ברשת ואין בעיות תצוגת עברית — התמונה נראית זהה בכל מכשיר.
+   ===================================================================== */
+function canvasToPdfBlob(canvas){
+  // 1) הקנבס לתמונת JPEG
+  var dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+  var b64 = dataUrl.split(",")[1];
+  var bin = atob(b64);
+  var jpeg = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) jpeg[i] = bin.charCodeAt(i);
+
+  // 2) מבנה PDF: עמוד A4 עם התמונה על כל שטחו
+  var pageW = 595.28, pageH = 841.89; // A4 בנקודות
+  var enc = new TextEncoder();
+  var parts = [];
+  var offset = 0;
+  var offsets = []; // היסטי בתים של כל אובייקט (לטבלת xref)
+
+  function push(data){
+    var bytes = (typeof data === "string") ? enc.encode(data) : data;
+    parts.push(bytes);
+    offset += bytes.length;
+  }
+  function beginObj(){ offsets.push(offset); }
+
+  push("%PDF-1.4\n");
+
+  beginObj(); push("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  beginObj(); push("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+  beginObj(); push("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pageW + " " + pageH + "] " +
+                   "/Resources << /XObject << /Im1 5 0 R >> >> /Contents 4 0 R >>\nendobj\n");
+
+  var content = "q " + pageW + " 0 0 " + pageH + " 0 0 cm /Im1 Do Q";
+  beginObj(); push("4 0 obj\n<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream\nendobj\n");
+
+  beginObj();
+  push("5 0 obj\n<< /Type /XObject /Subtype /Image /Width " + canvas.width + " /Height " + canvas.height +
+       " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpeg.length + " >>\nstream\n");
+  push(jpeg);
+  push("\nendstream\nendobj\n");
+
+  // 3) טבלת xref וסיום
+  var xrefStart = offset;
+  var xref = "xref\n0 6\n0000000000 65535 f \n";
+  offsets.forEach(function(o){ xref += String(o).padStart(10, "0") + " 00000 n \n"; });
+  push(xref);
+  push("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xrefStart + "\n%%EOF");
+
+  return new Blob(parts, { type: "application/pdf" });
+}
+
+/* ---------- יצירת ה-PDF המלא + שם קובץ אוטומטי ---------- */
+function buildPdf(){
+  var v = collectValues();
+  var canvas = drawFormCanvas();
+  var blob = canvasToPdfBlob(canvas);
+  var filename = "ויתור סודיות - " + v.childName + " - " + displayDate(v.formDate) + ".pdf";
+  lastPdf = { blob: blob, filename: filename, childName: v.childName };
+  return lastPdf;
+}
+
+/* ---------- הורדת הקובץ למכשיר ---------- */
+function downloadPdf(pdf){
+  var url = URL.createObjectURL(pdf.blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = pdf.filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 30000);
+}
+
+/* ---------- מעבר למסך הסיום ---------- */
+function showDone(subText, noticeText){
+  $("formScreen").style.display = "none";
+  $("doneScreen").style.display = "block";
+  $("doneSub").textContent = subText || "";
+  var n = $("doneNotice");
+  if (noticeText){ n.textContent = noticeText; n.style.display = "block"; }
+  else n.style.display = "none";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* =====================================================================
+   פעולות הכפתורים
+   ===================================================================== */
+var ATTACH_HELP = "הקובץ נשמר במכשיר. כעת ניתן לצרף אותו ל־WhatsApp או לדוא\"ל.";
+
+// שמירה למכשיר
+$("btnSave").addEventListener("click", function(){
+  if (!validateForm()) return;
+  try {
+    var pdf = buildPdf();
+    downloadPdf(pdf);
+    showDone("הקובץ ”" + pdf.filename + "” ירד למכשיר.");
+  } catch (e) {
+    friendlyError();
+  }
+});
+
+// שליחה בוואטסאפ — קודם מנסים שיתוף ישיר של הקובץ (עובד ברוב הטלפונים)
+function sendWhatsapp(){
+  if (!lastPdf && !validateForm()) return;
+  try {
+    var pdf = lastPdf || buildPdf();
+    var msg = "שלום נעמה, מצורף טופס ויתור סודיות מלא וחתום עבור " + pdf.childName + ".";
+    var file = new File([pdf.blob], pdf.filename, { type: "application/pdf" });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      // שיתוף ישיר: נפתח חלון השיתוף של הטלפון — בוחרים וואטסאפ והקובץ מצורף
+      navigator.share({ files: [file], text: msg }).then(function(){
+        showDone("הקובץ שותף בהצלחה.");
+      }).catch(function(){
+        whatsappFallback(pdf, msg);
+      });
+    } else {
+      whatsappFallback(pdf, msg);
+    }
+  } catch (e) {
+    friendlyError();
+  }
+}
+function whatsappFallback(pdf, msg){
+  // אין שיתוף ישיר: מורידים את הקובץ ופותחים וואטסאפ עם הודעה מוכנה
+  downloadPdf(pdf);
+  window.open("https://wa.me/" + NAAMA_WHATSAPP + "?text=" + encodeURIComponent(msg), "_blank");
+  showDone("נפתחה הודעת וואטסאפ מוכנה לנעמה.", ATTACH_HELP);
+}
+$("btnWhatsapp").addEventListener("click", function(){ lastPdf = null; sendWhatsapp(); });
+$("btnWhatsapp2").addEventListener("click", sendWhatsapp);
+
+// שליחה במייל — מייל אינו מאפשר צירוף אוטומטי, לכן מורידים קובץ ומנחים לצרף
+function sendEmail(){
+  if (!lastPdf && !validateForm()) return;
+  try {
+    var pdf = lastPdf || buildPdf();
+    downloadPdf(pdf);
+    var subject = "טופס ויתור סודיות חתום – " + pdf.childName;
+    var body = "שלום נעמה, מצורף טופס ויתור סודיות מלא וחתום עבור " + pdf.childName + ".";
+    // בדיקת תקינות כתובת היעד לפני פתיחת המייל
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(NAAMA_EMAIL)) {
+      showDone("הקובץ ירד למכשיר.", "שימו לב: כתובת המייל של נעמה אינה תקינה. נא לוודא את הכתובת מולה לפני השליחה.");
+      return;
+    }
+    window.location.href = "mailto:" + NAAMA_EMAIL +
+      "?subject=" + encodeURIComponent(subject) +
+      "&body=" + encodeURIComponent(body);
+    showDone("נפתחה הודעת מייל מוכנה לנעמה.", ATTACH_HELP);
+  } catch (e) {
+    friendlyError();
+  }
+}
+$("btnEmail").addEventListener("click", function(){ lastPdf = null; sendEmail(); });
+$("btnEmail2").addEventListener("click", sendEmail);
+
+// שמירה חוזרת מהמסך הסופי
+$("btnSaveAgain").addEventListener("click", function(){
+  if (lastPdf) downloadPdf(lastPdf);
+});
+
+// הדפסת הטופס — מציירים את הטופס המלא ושולחים להדפסה
+function printForm(){
+  if (!lastPdf && !validateForm()) return;
+  try {
+    var canvas = drawFormCanvas();
+    var img = $("printImg");
+    img.onload = function(){
+      img.onload = null;
+      window.print();
+    };
+    img.src = canvas.toDataURL("image/png");
+  } catch (e) {
+    friendlyError();
+  }
+}
+$("btnPrint").addEventListener("click", printForm);
+$("btnPrint2").addEventListener("click", printForm);
+
+// התחלה מחדש / טופס חדש
+function resetForm(){
+  ["childName","childId","parentName","parentId"].forEach(function(id){
+    $(id).value = "";
+    clearFieldError(id);
+    var w = $("warn-" + id); if (w) w.style.display = "none";
+  });
+  var d = new Date();
+  $("formDate").value = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  clearSignature();
+  $("sigBox").classList.remove("bad");
+  $("err-sig").style.display = "none";
+  $("formError").style.display = "none";
+  $("attachNotice").style.display = "none";
+  lastPdf = null;
+  $("doneScreen").style.display = "none";
+  $("formScreen").style.display = "block";
+  window.scrollTo({ top: 0 });
+  // הקנבס צריך כיול מחדש אחרי הצגת המסך
+  setTimeout(resizeSigCanvas, 50);
+}
+$("btnRestart").addEventListener("click", function(){
+  if (confirm("להתחיל מחדש? כל הפרטים שמולאו יימחקו.")) resetForm();
+});
+$("btnNewForm").addEventListener("click", resetForm);
+
+// הודעת שגיאה ידידותית — בלי מונחים טכניים
+function friendlyError(){
+  var fe = $("formError");
+  fe.textContent = "משהו לא הסתדר. נא לנסות שוב, ואם זה חוזר — לרענן את הדף ולמלא מחדש.";
+  fe.style.display = "block";
+}
+</script>
+</body>
+</html>
